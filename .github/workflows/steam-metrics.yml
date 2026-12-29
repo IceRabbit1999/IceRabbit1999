@@ -3,7 +3,6 @@ name: Steam Metrics
 on:
   schedule:
     - cron: "0 16 * * *"
-  # 支持在 Actions 页面手动触发
   workflow_dispatch:
 
 jobs:
