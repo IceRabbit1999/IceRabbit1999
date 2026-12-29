@@ -3,5 +3,11 @@
 - Dota2 is the best, praise the IceFrog
 - Biggest dream: be part of the making of a game that will influence a generation
 
-# IceRabbit Games Network
-![test](https://steam-stat.vercel.app/api?profileName=IceRabbit.png)
+---
+<details open>
+  <summary><b>IceRabbit Games Network</b></summary>
+  <br />
+  <p align="center">
+    <img src="./assets/metrics.steam.svg" alt="Steam Gaming Activity" width="100%" />
+  </p>
+</details>
