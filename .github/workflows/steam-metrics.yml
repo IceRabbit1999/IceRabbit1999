@@ -26,8 +26,8 @@ jobs:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
           STEAM_ID: ${{ secrets.STEAM_ID }}
           OUTPUT_PATH: assets/metrics.steam.svg
-          RECENT_LIMIT: "3"
-          MOST_PLAYED_LIMIT: "3"
+          RECENT_LIMIT: "5"
+          MOST_PLAYED_LIMIT: "5"
           # IGNORE_APP_IDS: ""
         run: node .github/scripts/steam-card.mjs
 
