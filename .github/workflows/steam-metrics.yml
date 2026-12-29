@@ -3,6 +3,7 @@ name: Steam Metrics
 on:
   schedule:
     - cron: "0 16 * * *"
+  # 支持在 Actions 页面手动触发
   workflow_dispatch:
 
 jobs:
@@ -12,26 +13,30 @@ jobs:
       contents: write
 
     steps:
-      - name: Generate Steam Metrics Card
-        uses: EUR-UN/metrics-community@main
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          token: NOT_NEEDED
-          committer_token: ${{ secrets.GITHUB_TOKEN }}
-          user: ${{ github.repository_owner }}
+          node-version: "22"
 
-          filename: assets/metrics.steam.svg
-          template: classic
-          base: ""
-          config_display: columns
-          config_timezone: Asia/Shanghai
+      - name: Generate Steam SVG Card
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STEAM_ID: ${{ secrets.STEAM_ID }}
+          OUTPUT_PATH: assets/metrics.steam.svg
+          RECENT_LIMIT: "3"
+          MOST_PLAYED_LIMIT: "3"
+          # IGNORE_APP_IDS: ""
+        run: node .github/scripts/steam-card.mjs
 
-          plugins_errors_fatal: yes
-          debug: yes
-
-          plugin_steam: yes
-          plugin_steam_token: ${{ secrets.STEAM_API_KEY }}
-          plugin_steam_user: ${{ secrets.STEAM_ID }}
-          plugin_steam_sections: player, recently-played, most-played
-          plugin_steam_recent_games_limit: 3
-          plugin_steam_games_limit: 3
-          # plugin_steam_games_ignored: 431960
+      - name: Commit updated SVG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/metrics.steam.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Steam metrics card"
+            git push
+          fi
