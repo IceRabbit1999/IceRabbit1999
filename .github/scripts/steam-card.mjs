@@ -180,6 +180,13 @@ function renderSvg({
   const gamesCountStr = escapeXml(String(totalGames));
   const levelStr = escapeXml(level != null ? `Lv. ${level}` : "—");
 
+  // 根据左右两栏较多的行数动态计算高度
+  const rows = Math.max(recentGames.length, mostPlayedGames.length, 1);
+  const listStartY = 132;
+  const contentBottom = listStartY + rows * 62 - 10;
+  const svgHeight = contentBottom + 20;
+  const emptyBoxH = contentBottom - listStartY;
+
   const recentMax = Math.max(
     1,
     ...recentGames.map((g) => (isRecentFallback ? g.playtime_forever || 0 : g.playtime_2weeks || g.playtime_forever || 0))
@@ -193,8 +200,8 @@ function renderSvg({
   const renderColumnRows = (list, colX, mode, maxMinutes, prefix) => {
     if (!list.length) {
       return `
-        <rect x="${colX}" y="132" width="384" height="176" rx="8" class="row-bg" />
-        <text x="${colX + 192}" y="224" text-anchor="middle" class="muted" font-size="12.5">No public game data available</text>`;
+        <rect x="${colX}" y="${listStartY}" width="384" height="${emptyBoxH}" rx="8" class="row-bg" />
+        <text x="${colX + 192}" y="${listStartY + Math.round(emptyBoxH / 2) + 4}" text-anchor="middle" class="muted" font-size="12.5">No public game data available</text>`;
     }
     return list
       .map((game, idx) => {
@@ -202,7 +209,7 @@ function renderSvg({
           game,
           banner: banners.get(game.appid) || null,
           colX,
-          rowY: 132 + idx * 62,
+          rowY: listStartY + idx * 62,
           clipId: `${prefix}-${idx}`,
           mode,
           maxMinutes,
@@ -233,7 +240,7 @@ function renderSvg({
     )
     .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="328" viewBox="0 0 840 328" role="img" aria-label="Steam Gaming Profile">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="${svgHeight}" viewBox="0 0 840 ${svgHeight}" role="img" aria-label="Steam Gaming Profile">
   <style>
     svg {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Helvetica, Arial, sans-serif;
@@ -276,7 +283,7 @@ function renderSvg({
   </defs>
 
   <!-- Card Container -->
-  <rect x="0.5" y="0.5" width="839" height="327" rx="12" class="card-bg" />
+  <rect x="0.5" y="0.5" width="839" height="${svgHeight - 1}" rx="12" class="card-bg" />
 
   <!-- Player Header -->
   ${avatarEl}
@@ -296,7 +303,7 @@ function renderSvg({
   ${recentMarkup}
 
   <!-- Middle Vertical Divider -->
-  <line x1="420" y1="104" x2="420" y2="308" class="divider" />
+  <line x1="420" y1="104" x2="420" y2="${contentBottom}" class="divider" />
 
   <!-- Right Column: Most Played -->
   <circle cx="437" cy="113" r="4" class="bar-most" />
